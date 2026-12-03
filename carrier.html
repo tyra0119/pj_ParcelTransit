@@ -4,6 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>にもつ停留所 — 業者の画面（サンプル）</title>
+<!-- 最初の読み込みを並べて取る（モジュールを 1 つずつたどると数往復かかる） -->
+<link rel="preconnect" href="https://unpkg.com" crossorigin>
+<link rel="preconnect" href="https://cyberjapandata.gsi.go.jp">
+<link rel="modulepreload" href="src/carrier-app.js">
+<link rel="modulepreload" href="src/mapbase.js">
+<link rel="modulepreload" href="src/demo.js">
+<link rel="modulepreload" href="src/util.js">
+<link rel="modulepreload" href="src/api.js">
+<link rel="modulepreload" href="src/buses.js">
+<link rel="modulepreload" href="src/carrier.js">
+<link rel="modulepreload" href="src/publisher.js">
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 <link rel="stylesheet" href="src/style.css">
 </head>

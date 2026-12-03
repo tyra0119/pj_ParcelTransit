@@ -15,6 +15,7 @@ const saved = (() => { try { return JSON.parse(localStorage.getItem(MINE_KEY)) ?
 const mine = saved.mine ?? []; // { qr（お届けQR の中身）, label, kind: 'delivery' | 'pickup', absent, away }
 let home = saved.home ?? null;
 const save = () => localStorage.setItem(MINE_KEY, JSON.stringify({ mine, home }));
+if (demo.restarted) { mine.length = 0; save(); } // 古い模擬の荷物は、新しい模擬にはない
 
 let ready = false, picking = false, snap = null;
 const map = createMap(area, { focus: myFocus, onTap });

@@ -9,6 +9,10 @@ import { AREA_ID } from './mapbase.js';
 const KEY = `nimotsu-demo-v4${AREA_ID === 'koto' ? '' : `-${AREA_ID}`}`;
 const channel = 'BroadcastChannel' in window ? new BroadcastChannel(KEY) : null;
 
+// 模擬は始めた時刻から順に進めるので、古い記録を読むと最初の表示までずっと待たされる
+// （20 日前の記録で 38 秒）。模擬の時間で 2 日を超えた記録は使わず、最初からやりなおす。
+const STALE = 2 * 86400e3;
+const isStale = (s) => s.simBase + (Date.now() - s.realBase) * s.speed - s.simStart > STALE;
 function load() {
   try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; }
 }
@@ -21,7 +25,9 @@ export class SharedDemo {
   constructor(area) {
     this.area = area;
     this.listeners = new Set();
-    this.#reset(load() ?? fresh());
+    const saved = load();
+    this.restarted = !!saved && isStale(saved); // 古い記録を捨てた（利用者のページで荷物の一覧も消す）
+    this.#reset(saved && !this.restarted ? saved : fresh());
     window.addEventListener('storage', (e) => { if (e.key === KEY) this.#sync(); });
     channel?.addEventListener('message', () => this.#sync());
   }
@@ -54,7 +60,7 @@ export class SharedDemo {
 
   #sync() {
     const s = load();
-    if (!s) return;
+    if (!s || (s.simStart !== this.state.simStart && isStale(s))) return;
     if (s.simStart !== this.state.simStart) { this.#reset(s); this.#emit('reset'); return; }
     this.state = s;
     const before = this.applied;
